@@ -1,0 +1,1017 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Smart Money Tracker — Track Smarter, Spend Better, Save More</title>
+  <meta name="description"
+    content="Kelola pendapatan, pengeluaran, tabungan, dan pinjaman teman dalam satu dashboard modern. Smart Money Tracker untuk keuangan pribadi yang lebih sehat.">
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap"
+    rel="stylesheet">
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- Stylesheet -->
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+  <!-- Landing Page Container -->
+  <div id="landing-page" class="landing-page-active">
+    <!-- Fixed Navbar -->
+    <nav class="lp-navbar">
+      <div class="lp-nav-container">
+        <a href="#hero" class="lp-logo">
+          <i class="fa-solid fa-wallet"></i>
+          <span>Smart Money</span>
+        </a>
+        <ul class="lp-nav-links">
+          <li><a href="#hero">Beranda</a></li>
+          <li><a href="#features">Fitur</a></li>
+          <li><a href="#preview">Preview</a></li>
+          <li><a href="#health-score">Skor Kesehatan</a></li>
+        </ul>
+        <button class="lp-btn lp-btn-primary nav-cta" onclick="enterDashboard()">
+          Masuk ke Dashboard <i class="fa-solid fa-arrow-right"></i>
+        </button>
+        <button class="lp-menu-toggle" onclick="toggleLpMenu()">
+          <i class="fa-solid fa-bars"></i>
+        </button>
+      </div>
+    </nav>
+
+    <!-- Mobile Menu Dropdown -->
+    <div class="lp-mobile-menu" id="lp-mobile-menu">
+      <a href="#hero" onclick="toggleLpMenu()">Beranda</a>
+      <a href="#features" onclick="toggleLpMenu()">Fitur</a>
+      <a href="#preview" onclick="toggleLpMenu()">Preview</a>
+      <a href="#health-score" onclick="toggleLpMenu()">Skor Kesehatan</a>
+      <button class="lp-btn lp-btn-primary lp-mobile-cta" onclick="enterDashboard()">
+        Masuk ke Dashboard <i class="fa-solid fa-arrow-right"></i>
+      </button>
+    </div>
+
+    <!-- Hero Section -->
+    <section id="hero" class="lp-hero">
+      <div class="lp-hero-content lp-container">
+        <div class="lp-hero-text fade-in-up">
+          <span class="lp-tagline-badge">Smart Personal Finance Manager</span>
+          <h1>Smart Money Tracker</h1>
+          <p class="lp-tagline">Track Smarter, Spend Better, Save More.</p>
+          <p class="lp-desc">Kelola pendapatan, pengeluaran, tabungan, dan pinjaman teman dalam satu dashboard modern yang mudah digunakan.</p>
+          <div class="lp-cta-group">
+            <button class="lp-btn lp-btn-lg lp-btn-primary" onclick="enterDashboard()">
+              🚀 Mulai Kelola Uangmu Sekarang
+            </button>
+          </div>
+        </div>
+        
+        <div class="lp-hero-visual fade-in-up delay-200">
+          <!-- Empty State (Shown when no data exists) -->
+          <div id="lp-preview-empty" class="lp-empty-state">
+            <div class="lp-empty-icon"><i class="fa-solid fa-folder-open"></i></div>
+            <h3>📊 Belum Ada Data Keuangan</h3>
+            <p>Mulai mencatat transaksi untuk melihat perkembangan keuangan Anda secara real-time.</p>
+            <button class="lp-btn lp-btn-primary" onclick="enterDashboard()">
+              ➕ Mulai Catat Keuangan
+            </button>
+          </div>
+
+          <!-- Live Dashboard Preview (Shown when data exists) -->
+          <div id="lp-preview-live" class="lp-full-dashboard-preview" style="display: none;">
+            <div class="preview-navbar">
+              <span>Smart Money Dashboard <span style="font-weight: 500; font-size: 0.8rem; margin-left: 8px;">(Live Data Anda)</span></span>
+              <span class="badge pulse-badge"><span class="pulse-dot"></span> LIVE DATA</span>
+            </div>
+            
+            <!-- Summary Stats row -->
+            <div class="preview-grid-4">
+              <div class="preview-metric-box">
+                <span class="lbl">Saldo Saat Ini</span>
+                <span class="val" id="lp-live-saldo">Rp 0</span>
+              </div>
+              <div class="preview-metric-box">
+                <span class="lbl">Total Pendapatan</span>
+                <span class="val text-success" id="lp-live-income">Rp 0</span>
+              </div>
+              <div class="preview-metric-box">
+                <span class="lbl">Total Pengeluaran</span>
+                <span class="val text-danger" id="lp-live-expense">Rp 0</span>
+              </div>
+              <div class="preview-metric-box">
+                <span class="lbl">Total Tabungan</span>
+                <span class="val text-primary" id="lp-live-savings">Rp 0</span>
+              </div>
+            </div>
+
+            <!-- Health Score & Chart Row -->
+            <div class="preview-chart-row">
+              <div class="preview-chart-card">
+                <h4>Health Score</h4>
+                <div style="display:flex; align-items:center; gap: 12px; margin-bottom: 12px;">
+                  <span class="val text-purple" style="font-size:1.8rem; font-weight:800;"><span id="lp-live-score">0</span></span>
+                  <span style="font-size:0.9rem; color:var(--color-text-muted);">/ 100</span>
+                </div>
+                <div class="line purple" style="width: 100%; height: 4px; margin-top:0;"></div>
+              </div>
+              <div class="preview-chart-card">
+                <h4>Pengeluaran</h4>
+                <div class="lp-chart-container" style="height: 120px;">
+                  <canvas id="lpExpenseChart" width="120" height="120"></canvas>
+                </div>
+              </div>
+            </div>
+
+            <!-- Recent Transactions Row -->
+            <div class="preview-tx-card" style="padding: 16px 24px;">
+              <h4 style="font-size: 0.875rem; font-weight: 700; margin-bottom: 12px;">Transaksi Terakhir</h4>
+              <ul class="preview-tx-list" id="lp-live-transactions">
+                <!-- Injected via app.js -->
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Features Section -->
+    <section id="features" class="lp-features-sec lp-container scroll-fade">
+      <div class="lp-section-header">
+        <h2>Fitur Cerdas untuk Finansial Anda</h2>
+        <p>Alat lengkap untuk memantau, merencanakan, dan meningkatkan kesehatan keuangan Anda.</p>
+      </div>
+      <div class="lp-features-grid">
+        <div class="lp-feat-card">
+          <div class="lp-feat-icon text-success"><i class="fa-solid fa-money-bill-trend-up"></i></div>
+          <h3>Pencatat Pendapatan</h3>
+          <p>Catat setiap pemasukan dari berbagai sumber dengan mudah dan lihat pertumbuhannya setiap bulan.</p>
+        </div>
+        <div class="lp-feat-card">
+          <div class="lp-feat-icon text-danger"><i class="fa-solid fa-receipt"></i></div>
+          <h3>Pencatat Pengeluaran</h3>
+          <p>Lacak ke mana perginya uang Anda, analisis berdasarkan kategori pengeluaran secara visual.</p>
+        </div>
+        <div class="lp-feat-card">
+          <div class="lp-feat-icon text-primary"><i class="fa-solid fa-piggy-bank"></i></div>
+          <h3>Target Tabungan</h3>
+          <p>Tentukan impian finansial Anda, catat progres tabungan Anda secara berkala hingga target tercapai.</p>
+        </div>
+        <div class="lp-feat-card">
+          <div class="lp-feat-icon text-warning"><i class="fa-solid fa-handshake-angle"></i></div>
+          <h3>Pinjaman Teman</h3>
+          <p>Catat piutang yang dipinjam oleh teman lengkap dengan riwayat pembayaran dan status lunas otomatis.</p>
+        </div>
+        <div class="lp-feat-card">
+          <div class="lp-feat-icon text-purple"><i class="fa-solid fa-heart-pulse"></i></div>
+          <h3>Skor Kesehatan Finansial</h3>
+          <p>Evaluasi rasio menabung, berbelanja, dan utang Anda untuk mendapatkan skor finansial secara instan.</p>
+        </div>
+      </div>
+    </section>
+
+
+    <!-- Financial Health Score Highlight Section -->
+    <section id="health-score" class="lp-health-sec scroll-fade">
+      <div class="lp-container lp-health-grid">
+        <div class="lp-health-text">
+          <h2>Pahami Kesehatan Keuangan Anda Sekaligus</h2>
+          <p>Skor Kesehatan Finansial membantu Anda memahami dan melacak stabilitas keuangan dengan analisis otomatis terhadap kebiasaan finansial Anda.</p>
+          <ul class="lp-health-bullets">
+            <li>
+              <i class="fa-solid fa-circle-check text-success"></i>
+              <div>
+                <strong>Rasio Tabungan</strong>
+                <p>Mengevaluasi seberapa konsisten Anda menyisihkan persentase dari pendapatan bulanan untuk masa depan.</p>
+              </div>
+            </li>
+            <li>
+              <i class="fa-solid fa-circle-check text-success"></i>
+              <div>
+                <strong>Kontrol Anggaran</strong>
+                <p>Memastikan pengeluaran bulanan Anda tetap dalam batas aman dan tidak melebihi pendapatan.</p>
+              </div>
+            </li>
+            <li>
+              <i class="fa-solid fa-circle-check text-success"></i>
+              <div>
+                <strong>Manajemen Pinjaman</strong>
+                <p>Memantau keseimbangan antara aset dan piutang yang beredar, memastikan likuiditas Anda tetap optimal.</p>
+              </div>
+            </li>
+          </ul>
+        </div>
+        <div class="lp-health-visual">
+          <div class="lp-gauge-card">
+            <div class="lp-circular-gauge">
+              <svg viewBox="0 0 100 100">
+                <circle cx="50" cy="50" r="40" class="gauge-bg" />
+                <circle cx="50" cy="50" r="40" class="gauge-progress" id="lp-static-health-circle" />
+              </svg>
+              <div class="gauge-text">
+                <span class="score" id="lp-static-health-score">82</span>
+                <span class="label" id="lp-static-health-label" style="color:var(--color-success);">Good</span>
+              </div>
+            </div>
+            <h3 style="margin-top: 24px;">Skor Finansial</h3>
+            <p>Skor ini memberikan gambaran instan yang profesional terhadap kebiasaan keuangan Anda.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Call To Action Section -->
+    <section class="lp-cta-sec scroll-fade">
+      <div class="lp-container lp-cta-content">
+        <h2>Mulai Kelola Uangmu Hari Ini</h2>
+        <p>Semua keputusan keuangan yang baik dimulai dari pencatatan yang baik.</p>
+        <button class="lp-btn lp-btn-lg lp-btn-white" onclick="enterDashboard()">
+          🚀 Masuk ke Dashboard
+        </button>
+      </div>
+    </section>
+    <!-- Footer -->
+    <footer class="lp-footer">
+      <div class="lp-container">
+        <p>&copy; 2026 Smart Money Tracker. Dibuat untuk pemantauan cerdas keuangan pribadi Anda.</p>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Wrapped Dashboard Area -->
+  <div id="dashboard-app-wrapper" class="dashboard-hidden dashboard-transition">
+    <div class="app-container">
+      <!-- Mobile Header -->
+      <header class="mobile-header">
+        <div class="logo">
+          <i class="fa-solid fa-wallet text-primary"></i>
+          <span>Smart Money</span>
+        </div>
+        <button id="sidebar-toggle" aria-label="Toggle Navigation">
+          <i class="fa-solid fa-bars"></i>
+        </button>
+      </header>
+
+      <!-- Sidebar Overlay (Mobile) -->
+      <div class="sidebar-overlay" id="sidebar-overlay"></div>
+
+
+      <!-- Sidebar Navigation -->
+      <aside class="sidebar" id="app-sidebar">
+        <div class="sidebar-brand">
+          <div class="brand-logo">
+            <i class="fa-solid fa-wallet"></i>
+          </div>
+          <div class="brand-text">
+            <h1>Smart Money</h1>
+            <p>Tracker</p>
+          </div>
+        </div>
+        <nav class="sidebar-menu">
+          <a href="#" class="menu-item active" data-tab="dashboard">
+            <i class="fa-solid fa-chart-pie"></i>
+            <span>Dashboard</span>
+          </a>
+          <a href="#" class="menu-item" data-tab="income">
+            <i class="fa-solid fa-money-bill-trend-up"></i>
+            <span>Pencatat Pendapatan</span>
+          </a>
+          <a href="#" class="menu-item" data-tab="expenses">
+            <i class="fa-solid fa-receipt"></i>
+            <span>Pencatat Pengeluaran</span>
+          </a>
+          <a href="#" class="menu-item" data-tab="savings">
+            <i class="fa-solid fa-piggy-bank"></i>
+            <span>Target Tabungan</span>
+          </a>
+          <a href="#" class="menu-item" data-tab="loans">
+            <i class="fa-solid fa-handshake-angle"></i>
+            <span>Pinjaman Teman</span>
+          </a>
+          <a href="#" class="menu-item" data-tab="health">
+            <i class="fa-solid fa-heart-pulse"></i>
+            <span>Kesehatan Finansial</span>
+          </a>
+          <div class="sidebar-divider"></div>
+          <a href="#" class="menu-item menu-item-home" id="btn-back-home" onclick="backToHome(); return false;">
+            <i class="fa-solid fa-house"></i>
+            <span>Beranda</span>
+          </a>
+        </nav>
+        <div class="sidebar-footer">
+          <div class="tagline">
+            <span class="tagline-title">Smart Money</span>
+            <span class="tagline-sub">Pantau Cerdas, Belanja Bijak, Tabung Lebih Banyak.</span>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Main Content Area -->
+      <main class="main-content">
+        <!-- Top Bar (Desktop Header) -->
+        <header class="topbar">
+          <div class="page-title-area">
+            <h2 id="current-page-title">Dashboard</h2>
+            <p id="current-page-subtitle" class="text-muted">Selamat datang kembali! Berikut adalah ringkasan kesehatan
+              finansial Anda.</p>
+          </div>
+          <div class="user-profile">
+            <div class="avatar">
+              <i class="fa-solid fa-user"></i>
+            </div>
+            <span class="username">Fintech User</span>
+          </div>
+        </header>
+
+        <!-- TAB 1: Dashboard -->
+        <section id="dashboard" class="tab-panel active">
+          <!-- Summary Cards Grid -->
+          <div class="metrics-grid">
+            <div class="metric-card bg-primary-gradient">
+              <div class="metric-info">
+                <span class="metric-label">Saldo Riil</span>
+                <h3 id="dash-actual-balance">Rp 0</h3>
+              </div>
+              <div class="metric-icon">
+                <i class="fa-solid fa-scale-balanced"></i>
+              </div>
+            </div>
+            <div class="metric-card bg-success-gradient">
+              <div class="metric-info">
+                <span class="metric-label">Saldo Tersedia</span>
+                <h3 id="dash-available-balance">Rp 0</h3>
+              </div>
+              <div class="metric-icon">
+                <i class="fa-solid fa-wallet"></i>
+              </div>
+            </div>
+            <div class="metric-card bg-warning-gradient">
+              <div class="metric-info">
+                <span class="metric-label">Total Aset</span>
+                <h3 id="dash-assets">Rp 0</h3>
+              </div>
+              <div class="metric-icon">
+                <i class="fa-solid fa-gem"></i>
+              </div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-info">
+                <span class="metric-label">Total Pendapatan (Bulan Ini)</span>
+                <h3 class="text-success" id="dash-income">Rp 0</h3>
+              </div>
+              <div class="metric-icon text-success-bg">
+                <i class="fa-solid fa-circle-arrow-up"></i>
+              </div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-info">
+                <span class="metric-label">Total Pengeluaran (Bulan Ini)</span>
+                <h3 class="text-danger" id="dash-expenses">Rp 0</h3>
+              </div>
+              <div class="metric-icon text-danger-bg">
+                <i class="fa-solid fa-circle-arrow-down"></i>
+              </div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-info">
+                <span class="metric-label">Total Tabungan</span>
+                <h3 class="text-primary" id="dash-savings">Rp 0</h3>
+              </div>
+              <div class="metric-icon text-primary-bg">
+                <i class="fa-solid fa-piggy-bank"></i>
+              </div>
+            </div>
+          </div>
+
+          <!-- Dashboard Charts & Health Summary -->
+          <div class="dashboard-details">
+            <!-- Left side: Health Overview & Recent Transactions -->
+            <div class="details-left">
+              <div class="card health-summary-card">
+                <div class="card-header">
+                  <h3>Kesehatan Finansial</h3>
+                  <a href="#" class="view-all-link" data-tab-link="health">Detail <i
+                      class="fa-solid fa-arrow-right"></i></a>
+                </div>
+                <div class="card-body health-card-flex">
+                  <div class="health-gauge-container">
+                    <div class="circular-progress-wrapper">
+                      <svg viewBox="0 0 100 100" class="circular-progress-svg">
+                        <circle cx="50" cy="50" r="40" class="bg-circle" />
+                        <circle cx="50" cy="50" r="40" class="progress-circle" id="dash-health-circle"
+                          stroke-dasharray="251.2" stroke-dashoffset="251.2" />
+                      </svg>
+                      <div class="progress-text-container">
+                        <span id="dash-health-score" class="score-value">0</span>
+                        <span class="score-label">/100</span>
+                      </div>
+                    </div>
+                    <span id="dash-health-badge" class="badge">N/A</span>
+                  </div>
+                  <div class="health-brief-recommendations" id="dash-health-tips">
+                    <!-- Dynamic quick recommendations -->
+                  </div>
+                </div>
+              </div>
+
+              <!-- Recent Transactions Table -->
+              <div class="card table-card">
+                <div class="card-header">
+                  <h3>Transaksi Terakhir</h3>
+                </div>
+                <div class="card-body">
+                  <div class="table-responsive">
+                    <table class="data-table">
+                      <thead>
+                        <tr>
+                          <th>Tanggal</th>
+                          <th>Tipe</th>
+                          <th>Sumber/Kategori</th>
+                          <th>Deskripsi</th>
+                          <th>Jumlah</th>
+                        </tr>
+                      </thead>
+                      <tbody id="recent-transactions-tbody">
+                        <tr>
+                          <td colspan="5" class="empty-state">Belum ada transaksi yang tercatat.</td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right side: Expense Chart -->
+            <div class="details-right">
+              <div class="card chart-card">
+                <div class="card-header">
+                  <h3>Pengeluaran Berdasarkan Kategori</h3>
+                </div>
+                <div class="card-body chart-container">
+                  <canvas id="expenseCategoryChart"></canvas>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 2: Income Tracker -->
+        <section id="income" class="tab-panel">
+          <div class="section-actions">
+            <button class="btn btn-primary" onclick="openModal('income-modal')">
+              <i class="fa-solid fa-plus"></i> Tambah Pendapatan
+            </button>
+          </div>
+
+          <div class="card table-card mt-4">
+            <div class="card-body">
+              <div class="table-responsive">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Tanggal</th>
+                      <th>Sumber</th>
+                      <th>Deskripsi</th>
+                      <th>Jumlah</th>
+                      <th class="text-center">Aksi</th>
+                    </tr>
+                  </thead>
+                  <tbody id="income-tbody">
+                    <tr>
+                      <td colspan="5" class="empty-state">Tidak ada catatan pendapatan. Tambahkan di atas!</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 3: Expense Tracker -->
+        <section id="expenses" class="tab-panel">
+          <div class="expenses-summary-bar">
+            <div class="summary-metric">
+              <span class="label">Pengeluaran Bulan Ini</span>
+              <h4 id="expense-month-calc" class="text-danger">Rp 0</h4>
+            </div>
+            <button class="btn btn-primary" onclick="openModal('expense-modal')">
+              <i class="fa-solid fa-plus"></i> Tambah Pengeluaran
+            </button>
+          </div>
+
+          <div class="card table-card mt-4">
+            <div class="card-body">
+              <div class="table-responsive">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Tanggal</th>
+                      <th>Kategori</th>
+                      <th>Deskripsi</th>
+                      <th>Jumlah</th>
+                      <th class="text-center">Aksi</th>
+                    </tr>
+                  </thead>
+                  <tbody id="expense-tbody">
+                    <tr>
+                      <td colspan="5" class="empty-state">Tidak ada catatan pengeluaran. Tambahkan di atas!</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 4: Savings Goals -->
+        <section id="savings" class="tab-panel">
+          <div class="section-actions">
+            <button class="btn btn-primary" onclick="openModal('savings-modal')">
+              <i class="fa-solid fa-plus"></i> Tambah Target Tabungan
+            </button>
+          </div>
+
+          <div class="savings-goals-grid mt-4" id="savings-grid">
+            <!-- Dynamic savings goal cards loaded here -->
+          </div>
+        </section>
+
+        <!-- TAB 5: Friend Loans -->
+        <section id="loans" class="tab-panel">
+          <!-- Top Action Bar -->
+          <div class="section-actions">
+            <button class="btn btn-primary" onclick="openModal('loan-modal')">
+              <i class="fa-solid fa-plus"></i> Tambah Pinjaman
+            </button>
+          </div>
+
+          <!-- Loan Summary Cards Grid -->
+          <div class="loans-summary-grid mt-4">
+            <div class="metric-card bg-primary-gradient">
+              <div class="metric-info">
+                <span class="metric-label">Total Pinjaman Belum Lunas</span>
+                <h3 id="loan-total-outstanding">Rp 0</h3>
+              </div>
+              <div class="metric-icon">
+                <i class="fa-solid fa-hand-holding-dollar"></i>
+              </div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-info">
+                <span class="metric-label">Belum Lunas Bulan Ini</span>
+                <h3 id="loan-outstanding-month" class="text-warning">Rp 0</h3>
+              </div>
+              <div class="metric-icon text-warning-bg">
+                <i class="fa-solid fa-calendar-minus"></i>
+              </div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-info">
+                <span class="metric-label">Total Peminjam Unik</span>
+                <h3 id="loan-total-borrowers" class="text-primary">0</h3>
+              </div>
+              <div class="metric-icon text-primary-bg">
+                <i class="fa-solid fa-users"></i>
+              </div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-info">
+                <span class="metric-label">Total Transaksi Pinjaman</span>
+                <h3 id="loan-count-unpaid" class="text-danger">0</h3>
+              </div>
+              <div class="metric-icon text-danger-bg">
+                <i class="fa-solid fa-list-check"></i>
+              </div>
+            </div>
+          </div>
+
+          <!-- Search & Filter Bar -->
+          <div class="loan-filter-bar mt-4">
+            <div class="loan-search-wrapper">
+              <i class="fa-solid fa-search loan-search-icon"></i>
+              <input type="text" id="loan-search" placeholder="Cari nama peminjam..." oninput="renderLoansTab()">
+            </div>
+            <div class="loan-filters">
+              <select id="loan-filter-month" onchange="renderLoansTab()">
+                <option value="">Semua Bulan</option>
+                <option value="0">Januari</option>
+                <option value="1">Februari</option>
+                <option value="2">Maret</option>
+                <option value="3">April</option>
+                <option value="4">Mei</option>
+                <option value="5">Juni</option>
+                <option value="6">Juli</option>
+                <option value="7">Agustus</option>
+                <option value="8">September</option>
+                <option value="9">Oktober</option>
+                <option value="10">November</option>
+                <option value="11">Desember</option>
+              </select>
+              <select id="loan-filter-year" onchange="renderLoansTab()">
+                <option value="">Semua Tahun</option>
+              </select>
+              <select id="loan-filter-status" onchange="renderLoansTab()">
+                <option value="">Semua Status</option>
+                <option value="Belum Lunas">Belum Lunas</option>
+                <option value="Lunas">Lunas</option>
+              </select>
+              <button class="btn btn-secondary btn-sm" onclick="resetLoanFilters()">
+                <i class="fa-solid fa-rotate-left"></i> Reset
+              </button>
+            </div>
+          </div>
+
+          <!-- Two-column layout: Borrower Summary + Transactions Table -->
+          <div class="loans-main-layout mt-4">
+            <!-- Borrower Summary Panel -->
+            <div class="card borrower-summary-card">
+              <div class="card-header" style="display:flex; justify-content:space-between; align-items:center;">
+                <h3><i class="fa-solid fa-users" style="margin-right:8px; color:var(--color-primary)"></i>Ringkasan
+                  Peminjam</h3>
+              </div>
+              <div class="card-body" style="padding: 0;">
+                <div id="borrower-summary-list">
+                  <!-- Dynamically rendered borrower rows -->
+                </div>
+              </div>
+            </div>
+
+            <!-- Transactions Table -->
+            <div class="card table-card">
+              <div class="card-header">
+                <h3><i class="fa-solid fa-table-list" style="margin-right:8px; color:var(--color-primary)"></i>Riwayat
+                  Pinjaman</h3>
+                <span id="loan-filter-label" class="filter-active-label" style="display:none;"></span>
+              </div>
+              <div class="card-body">
+                <div class="table-responsive">
+                  <table class="data-table">
+                    <thead>
+                      <tr>
+                        <th>Nama Teman</th>
+                        <th>Tanggal</th>
+                        <th>Catatan</th>
+                        <th>Jumlah</th>
+                        <th>Status</th>
+                        <th class="text-center">Aksi</th>
+                      </tr>
+                    </thead>
+                    <tbody id="loan-tbody">
+                      <tr>
+                        <td colspan="6" class="empty-state">Belum ada pinjaman yang tercatat. Tambahkan di atas!</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Borrower History Modal -->
+        <div id="borrower-modal" class="modal-backdrop">
+          <div class="modal-card" style="max-width: 640px;">
+            <div class="modal-header">
+              <h3 id="borrower-modal-title">Riwayat Pinjaman Peminjam</h3>
+              <button class="close-btn" onclick="closeModal('borrower-modal')">&times;</button>
+            </div>
+            <div class="modal-body" style="padding: 0;">
+              <div id="borrower-modal-summary" class="borrower-modal-stats"></div>
+              <div style="padding: 0 24px 24px;">
+                <div class="table-responsive">
+                  <table class="data-table">
+                    <thead>
+                      <tr>
+                        <th>Tanggal</th>
+                        <th>Catatan</th>
+                        <th>Jumlah</th>
+                        <th>Status</th>
+                      </tr>
+                    </thead>
+                    <tbody id="borrower-history-tbody">
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+            <div class="modal-footer">
+              <button class="btn btn-secondary" onclick="closeModal('borrower-modal')">Tutup</button>
+            </div>
+          </div>
+        </div>
+
+
+
+        <!-- TAB 6: Financial Health Score -->
+        <section id="health" class="tab-panel">
+          <div class="health-layout">
+            <!-- Health Score Gauge -->
+            <div class="card health-gauge-details-card">
+              <div class="card-body text-center">
+                <h3>Skor Kesehatan Finansial</h3>
+                <p class="text-muted mb-4">Dihitung berdasarkan rasio tabungan, kontrol anggaran, dan pinjaman Anda yang
+                  belum lunas.</p>
+
+                <div class="large-gauge-wrapper">
+                  <div class="circular-progress-wrapper large">
+                    <svg viewBox="0 0 100 100" class="circular-progress-svg">
+                      <circle cx="50" cy="50" r="40" class="bg-circle" />
+                      <circle cx="50" cy="50" r="40" class="progress-circle" id="health-circle-large"
+                        stroke-dasharray="251.2" stroke-dashoffset="251.2" />
+                    </svg>
+                    <div class="progress-text-container">
+                      <span id="health-score-large" class="score-value large">0</span>
+                      <span class="score-label">/100</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="mt-3">
+                  <span id="health-badge-large" class="badge large">Cukup</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Recommendations Panel -->
+            <div class="card health-recommendations-card">
+              <div class="card-header">
+                <h3>Diagnosis Kesehatan & Rekomendasi</h3>
+              </div>
+              <div class="card-body">
+                <!-- Factors list -->
+                <div class="health-factors-list">
+                  <div class="factor-item">
+                    <span class="factor-label">Rasio Tabungan (Pendapatan yang ditabung)</span>
+                    <div class="factor-progress-bar">
+                      <div class="factor-fill" id="factor-savings-fill" style="width: 0%"></div>
+                    </div>
+                    <span class="factor-value" id="factor-savings-val">0%</span>
+                  </div>
+                  <div class="factor-item">
+                    <span class="factor-label">Kontrol Anggaran (Rasio Pengeluaran/Pendapatan)</span>
+                    <div class="factor-progress-bar">
+                      <div class="factor-fill warning" id="factor-budget-fill" style="width: 0%"></div>
+                    </div>
+                    <span class="factor-value" id="factor-budget-val">0%</span>
+                  </div>
+                  <div class="factor-item">
+                    <span class="factor-label">Keterpaparan Pinjaman (Rasio Utang/Pendapatan)</span>
+                    <div class="factor-progress-bar">
+                      <div class="factor-fill danger" id="factor-loan-fill" style="width: 0%"></div>
+                    </div>
+                    <span class="factor-value" id="factor-loan-val">0%</span>
+                  </div>
+                </div>
+
+                <div class="recommendations-box">
+                  <h4>Rekomendasi Tindakan</h4>
+                  <ul class="recommendations-list" id="health-recommendations-list">
+                    <!-- recommendations -->
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <!-- MODALS -->
+
+    <!-- Income Modal -->
+    <div id="income-modal" class="modal-backdrop">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h3 id="income-modal-title">Tambah Pendapatan</h3>
+          <button class="close-btn" onclick="closeModal('income-modal')">&times;</button>
+        </div>
+        <form id="income-form">
+          <input type="hidden" id="income-id">
+          <div class="modal-body">
+            <div class="form-group">
+              <label for="income-date">Tanggal</label>
+              <input type="date" id="income-date" required>
+            </div>
+            <div class="form-group">
+              <label for="income-source">Sumber Pendapatan</label>
+              <input type="text" id="income-source" placeholder="misal, Gaji Bulanan, Freelance, Investasi" required>
+            </div>
+            <div class="form-group">
+              <label for="income-desc">Deskripsi</label>
+              <textarea id="income-desc" rows="3" placeholder="Detail singkat tentang sumber pendapatan..."></textarea>
+            </div>
+            <div class="form-group">
+              <label for="income-amount">Jumlah (Rp)</label>
+              <div class="currency-input-wrapper">
+                <span class="currency-prefix">Rp</span>
+                <input type="number" id="income-amount" min="1" placeholder="misal, 5000000" required>
+              </div>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" onclick="closeModal('income-modal')">Batal</button>
+            <button type="submit" class="btn btn-primary">Simpan Pendapatan</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Expense Modal -->
+    <div id="expense-modal" class="modal-backdrop">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h3 id="expense-modal-title">Tambah Pengeluaran</h3>
+          <button class="close-btn" onclick="closeModal('expense-modal')">&times;</button>
+        </div>
+        <form id="expense-form">
+          <input type="hidden" id="expense-id">
+          <div class="modal-body">
+            <div class="form-group">
+              <label for="expense-date">Tanggal</label>
+              <input type="date" id="expense-date" required>
+            </div>
+            <div class="form-group">
+              <label for="expense-category">Kategori</label>
+              <select id="expense-category" required>
+                <option value="" disabled selected>Pilih Kategori</option>
+                <option value="Makanan">Makanan</option>
+                <option value="Transportasi">Transportasi</option>
+                <option value="Pendidikan">Pendidikan</option>
+                <option value="Hiburan">Hiburan</option>
+                <option value="Belanja">Belanja</option>
+                <option value="Kesehatan">Kesehatan</option>
+                <option value="Lainnya">Lainnya</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="expense-desc">Deskripsi</label>
+              <textarea id="expense-desc" rows="3" placeholder="Detail singkat tentang pengeluaran..."></textarea>
+            </div>
+            <div class="form-group">
+              <label for="expense-amount">Jumlah (Rp)</label>
+              <div class="currency-input-wrapper">
+                <span class="currency-prefix">Rp</span>
+                <input type="number" id="expense-amount" min="1" placeholder="misal, 150000" required>
+              </div>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" onclick="closeModal('expense-modal')">Batal</button>
+            <button type="submit" class="btn btn-primary">Simpan Pengeluaran</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Savings Modal -->
+    <div id="savings-modal" class="modal-backdrop">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h3 id="savings-modal-title">Tambah Target Tabungan</h3>
+          <button class="close-btn" onclick="closeModal('savings-modal')">&times;</button>
+        </div>
+        <form id="savings-form">
+          <input type="hidden" id="savings-id">
+          <div class="modal-body">
+            <div class="form-group">
+              <label for="savings-name">Nama Target</label>
+              <input type="text" id="savings-name" placeholder="misal, Laptop Baru, Dana Darurat" required>
+            </div>
+            <div class="form-group">
+              <label for="savings-target">Jumlah Target (Rp)</label>
+              <div class="currency-input-wrapper">
+                <span class="currency-prefix">Rp</span>
+                <input type="number" id="savings-target" min="1" placeholder="misal, 10000000" required>
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="savings-current">Jumlah yang Sudah Ditabung (Rp)</label>
+              <div class="currency-input-wrapper">
+                <span class="currency-prefix">Rp</span>
+                <input type="number" id="savings-current" min="0" placeholder="misal, 2000000" required>
+              </div>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" onclick="closeModal('savings-modal')">Batal</button>
+            <button type="submit" class="btn btn-primary">Simpan Target</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Savings Update Progress Modal -->
+    <div id="savings-progress-modal" class="modal-backdrop">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h3>Update Progres Tabungan</h3>
+          <button class="close-btn" onclick="closeModal('savings-progress-modal')">&times;</button>
+        </div>
+        <form id="savings-progress-form">
+          <input type="hidden" id="savings-progress-id">
+          <div class="modal-body">
+            <div class="form-group">
+              <label id="savings-progress-label">Tambah ke Jumlah Tabungan saat ini</label>
+              <div class="currency-input-wrapper">
+                <span class="currency-prefix">Rp</span>
+                <input type="number" id="savings-progress-add-amount" placeholder="misal, 500000" required>
+              </div>
+              <small class="text-muted">Masukkan nilai positif untuk menabung, nilai negatif untuk menarik
+                tabungan.</small>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary"
+              onclick="closeModal('savings-progress-modal')">Batal</button>
+            <button type="submit" class="btn btn-primary">Simpan Progres</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Friend Loan Modal -->
+    <div id="loan-modal" class="modal-backdrop">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h3 id="loan-modal-title">Tambah Pinjaman Teman</h3>
+          <button class="close-btn" onclick="closeModal('loan-modal')">&times;</button>
+        </div>
+        <form id="loan-form">
+          <input type="hidden" id="loan-id">
+          <div class="modal-body">
+            <div class="form-group">
+              <label for="loan-friend">Nama Teman</label>
+              <input type="text" id="loan-friend" placeholder="misal, Budi Santoso" required>
+            </div>
+            <div class="form-group">
+              <label for="loan-date">Tanggal Pinjam</label>
+              <input type="date" id="loan-date" required>
+            </div>
+            <div class="form-group">
+              <label for="loan-notes">Catatan / Tujuan</label>
+              <textarea id="loan-notes" rows="3" placeholder="misal, Uang makan siang, tiket konser..."></textarea>
+            </div>
+            <div class="form-group">
+              <label for="loan-amount">Jumlah Pinjaman (Rp)</label>
+              <div class="currency-input-wrapper">
+                <span class="currency-prefix">Rp</span>
+                <input type="number" id="loan-amount" min="1" placeholder="misal, 100000" required>
+              </div>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" onclick="closeModal('loan-modal')">Batal</button>
+            <button type="submit" class="btn btn-primary">Simpan Pinjaman</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  <!-- Record Repayment Modal -->
+  <div id="repayment-modal" class="modal-backdrop">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>Rekam Pengembalian (Penyelesaian)</h3>
+        <button class="close-btn" onclick="closeModal('repayment-modal')">&times;</button>
+      </div>
+      <form id="repayment-form">
+        <input type="hidden" id="repayment-borrower-name">
+        <div class="modal-body">
+          <div class="form-group">
+            <label>Peminjam</label>
+            <input type="text" id="repayment-borrower-display" readonly
+              style="background-color: var(--color-bg); font-weight: bold;">
+          </div>
+          <div class="form-group">
+            <label>Sisa Pinjaman Saat Ini</label>
+            <input type="text" id="repayment-current-outstanding" readonly
+              style="background-color: var(--color-bg); font-weight: bold; color: var(--color-warning);">
+          </div>
+          <div class="form-group">
+            <label for="repayment-amount">Jumlah Pengembalian (Rp)</label>
+            <div class="currency-input-wrapper">
+              <span class="currency-prefix">Rp</span>
+              <input type="number" id="repayment-amount" min="1" placeholder="misal, 250000" required>
+            </div>
+            <small class="text-muted">Jumlah ini akan langsung memotong outstanding balance pinjaman peminjam.</small>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('repayment-modal')">Batal</button>
+          <button type="submit" class="btn btn-primary">Simpan Pengembalian</button>
+        </div>
+      </form>
+    </div>
+  </div>
+  </div>
+  <!-- Close dashboard-app-wrapper -->
+
+  <!-- Scripts -->
+  <script src="app.js"></script>
+</body>
+
+</html>
